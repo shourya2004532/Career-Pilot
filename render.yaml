@@ -1,0 +1,68 @@
+# Render Blueprint: one database, one web service with a persistent disk.
+# DEPLOYMENT.md explains every step. Check current plans first: https://render.com/pricing
+databases:
+  - name: careerpilot-db
+    databaseName: careerpilot
+    user: careerpilot
+    plan: 0.1c-256mb
+    region: singapore
+    # No connections from outside Render. Add your own address here only while you need it.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: careerpilot-api
+    runtime: node
+    # Enough for everything except form automation. Choose a plan with 2 GB or more
+    # before you set AUTOMATION_ENABLED to true, because Chromium needs the memory.
+    plan: 0.5c-512mb
+    # Must be the same region as the database, or the internal address does not work.
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - backend/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    buildCommand: npm ci --workspace backend --include=dev && npm run build --workspace backend && npm run browser:install --workspace backend
+    # Runs on separate compute without the disk. If it fails, the old version keeps running.
+    preDeployCommand: npm run prisma:deploy --workspace backend
+    startCommand: node backend/dist/main.js
+    healthCheckPath: /api/health
+    disk:
+      name: careerpilot-files
+      mountPath: /var/data/careerpilot
+      sizeGB: 1
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: 22 }
+      - { key: DATABASE_URL, fromDatabase: { name: careerpilot-db, property: connectionString } }
+
+      # You are asked for these when the Blueprint is created.
+      - { key: FRONTEND_URL, sync: false }
+      - { key: BACKEND_URL, sync: false }
+      - { key: BOOTSTRAP_SECRET, sync: false }
+      - { key: AICREDITS_API_KEY, sync: false }
+      - { key: AICREDITS_MODEL, sync: false }
+
+      # Render creates these once and keeps them.
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+      - { key: TOKEN_ENCRYPTION_KEY, generateValue: true }
+
+      - { key: APP_MODE, value: single-user }
+      - { key: ALLOW_REGISTRATION, value: "false" }
+      - { key: COOKIE_SAMESITE, value: lax }
+      - { key: AICREDITS_BASE_URL, value: https://api.aicredits.in/v1 }
+      - { key: AI_MONTHLY_BUDGET, value: "200" }
+      - { key: AI_MAX_INPUT_TOKENS, value: "4000" }
+      - { key: AI_MAX_OUTPUT_TOKENS, value: "800" }
+      - { key: AI_MAX_RETRIES, value: "2" }
+      - { key: UPLOAD_STORAGE_TYPE, value: local }
+      - { key: UPLOAD_STORAGE_PATH, value: /var/data/careerpilot }
+      - { key: AUTOMATION_ENABLED, value: "false" }
+      - { key: MAX_BROWSER_CONCURRENCY, value: "1" }
+      # Inside the project directory, so the browser is part of the deployed build.
+      - { key: PLAYWRIGHT_BROWSERS_PATH, value: /opt/render/project/src/.playwright }

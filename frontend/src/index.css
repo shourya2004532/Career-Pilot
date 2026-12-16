@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow/700.css';
+@import '@fontsource/barlow-semi-condensed/500.css';
+@import '@fontsource/barlow-semi-condensed/600.css';
+
+/*
+ * The look comes from the paper strips that air traffic controllers use: one strip per
+ * flight, fixed fields divided by rules, and a coloured holder that shows its state.
+ * Here each job and application is a strip. Everything around the strips stays quiet.
+ */
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-strip: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+  --color-background: #e6ebef;
+  --color-surface: #ffffff;
+  --color-foreground: #172a45;
+  --color-muted: #dae1e7;
+  --color-muted-foreground: #4b5d73;
+  --color-border: #bfcad5;
+  --color-input: #8798aa;
+  --color-ring: #1d5bb0;
+  --color-primary: #1d4f9c;
+  --color-primary-foreground: #ffffff;
+  --color-deep: #172a45;
+  --color-buff: #f7e6b0;
+  --color-buff-foreground: #5c4300;
+  --color-destructive: #a82f24;
+  --color-destructive-soft: #f8e0dc;
+  --color-success: #1c6b49;
+  --color-success-soft: #d8ebe0;
+  --color-info-soft: #dbe7f7;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; }
+  h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+  h2 { font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+  h3 { font-size: 1rem; font-weight: 600; }
+  button, [role='button'], select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  [tabindex='-1']:focus-visible { outline: none; }
+}
+
+@layer components {
+  /* One strip: a coloured holder on the left, then fields divided by rules. */
+  .strip { position: relative; display: flex; align-items: stretch; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 7px solid var(--holder, var(--color-input)); border-radius: var(--radius-sm); }
+  .strip-field { padding: 0.55rem 0.8rem; border-left: 1px solid var(--color-border); min-width: 0; }
+  .strip-field:first-child { border-left: 0; }
+  .figure { font-family: var(--font-strip); font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

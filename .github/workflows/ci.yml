@@ -1,0 +1,36 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TEST_DATABASE_URL: postgresql://careerpilot:careerpilot@localhost:5432/careerpilot_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Start the PostgreSQL that is installed on the runner
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "CREATE ROLE careerpilot LOGIN PASSWORD 'careerpilot'" -c "CREATE DATABASE careerpilot_test OWNER careerpilot"
+          sudo -u postgres psql -d careerpilot_test -c "ALTER SCHEMA public OWNER TO careerpilot"
+      - run: npm ci
+      - run: npm run prisma:validate --workspace backend
+      - name: Apply the migrations with the production command
+        run: npm run prisma:deploy --workspace backend
+        env: { DATABASE_URL: "postgresql://careerpilot:careerpilot@localhost:5432/careerpilot_test" }
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-report, path: frontend/playwright-report, retention-days: 7 }
