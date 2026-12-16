@@ -9,7 +9,7 @@ This guide prepares everything CareerPilot needs: accounts, keys, the database, 
 | Frontend | The pages you see in the browser | Vercel |
 | Backend | The program that stores data, searches for jobs, talks to the AI and reads Gmail | Render |
 | Database | Where your profile, jobs and applications are stored (PostgreSQL) | Render |
-| Disk | Where your resume files and form pictures are stored | Render, attached to the backend |
+| Disk | Where your resugit remote add origin https://github.com/shourya2004532/Career-Pilot.gitme files and form pictures are stored | Render, attached to the backend |
 | AICredits | The service that answers AI requests | aicredits.in |
 
 Your own computer is only used to set things up. Once deployed, everything keeps running when it is off.
